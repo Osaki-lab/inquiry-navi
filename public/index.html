@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>探究ナビ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>探究ナビ <span class="tag">ためし版</span></h1>
+    <p class="lead">自分の問いを書くと、インターネットの公開資料を探して、次の授業でためせる案を出します。</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="s1">
+      <h2 id="s1"><span class="num">1</span>問いを入れる</h2>
+      <p class="privacy">名前・学校名・住所・電話番号・メールアドレスは書かないでね。</p>
+      <form id="form" novalidate>
+        <label class="field">
+          <span class="label">問い <em>（かならず）</em></span>
+          <textarea id="question" rows="2" maxlength="200" required placeholder="例：紙飛行機は、翼の広さで飛ぶ距離が変わるの？"></textarea>
+        </label>
+        <details class="more">
+          <summary>くわしく書く（書かなくてもOK）</summary>
+          <div class="grid">
+            <label class="field"><span class="label">学年</span>
+              <select id="grade">
+                <option value="">えらばない</option>
+                <option>小1</option><option>小2</option><option>小3</option><option>小4</option><option>小5</option><option>小6</option>
+                <option>中1</option><option>中2</option><option>中3</option>
+              </select>
+            </label>
+            <label class="field"><span class="label">使える時間</span>
+              <input id="time" maxlength="40" placeholder="例：50分">
+            </label>
+            <label class="field wide"><span class="label">使える道具・資料</span>
+              <input id="tools" maxlength="200" placeholder="例：pH試験紙、塩分計、タブレット">
+            </label>
+            <label class="field wide"><span class="label">ためしたこと・困っていること</span>
+              <input id="tried" maxlength="200" placeholder="例：見た目だけでは違いが分からなかった">
+            </label>
+          </div>
+        </details>
+        <p id="formError" class="formError" role="alert" hidden></p>
+        <button id="go" class="primary" type="submit"><span class="num small">2</span>資料を探す</button>
+      </form>
+      <div class="examples">
+        <span>例をためす：</span>
+        <button type="button" class="chip" data-q="学校の池とプールの水は、見た目が似ていても違うの？" data-tools="pH試験紙、塩分計" data-time="50分">池とプールの水</button>
+        <button type="button" class="chip" data-q="紙飛行機は、翼の広さで飛ぶ距離が変わるの？">紙飛行機</button>
+        <button type="button" class="chip" data-q="昔と今で、学校の周りの土地の使われ方はどう変わった？">昔と今の土地</button>
+      </div>
+    </section>
+
+    <section id="status" class="panel status" hidden aria-live="polite"></section>
+
+    <section id="results" hidden>
+      <div id="narrow" class="panel narrow" hidden></div>
+
+      <section class="panel" aria-labelledby="s3">
+        <h2 id="s3"><span class="num">3</span>使える資料を読む</h2>
+        <p class="legend"><span class="badge src">資料に書いてあること</span> は資料から取り出した内容、<span class="badge app">アプリの考え</span> はアプリが考えた使い方です。リンクを開いて、自分の目で確かめよう。</p>
+        <div id="partial" class="note" hidden></div>
+        <div id="cards" class="cards"></div>
+        <div id="nosrc" class="empty" hidden></div>
+      </section>
+
+      <section class="panel" aria-labelledby="s4">
+        <h2 id="s4"><span class="num">4</span>次の一手を選ぶ</h2>
+        <p class="legend">ここに出る案は、資料をもとに<strong>アプリが考えたもの</strong>です。答えは書いていません。1つ選んで、自分の言葉に書きかえよう。</p>
+        <div id="safety" class="note warn" hidden></div>
+        <div id="plans" class="plans"></div>
+        <div id="editor" class="editor" hidden>
+          <h3>えらんだ案（自由に書きかえてOK）</h3>
+          <textarea id="planText" rows="16" aria-label="えらんだ案（書きかえられます）"></textarea>
+          <div class="row">
+            <button id="copy" class="primary" type="button">コピーする</button>
+            <span id="copied" class="copied" role="status"></span>
+          </div>
+        </div>
+        <div id="glossary" class="glossary" hidden></div>
+      </section>
+      <p id="searched" class="searched"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>検索先：ウィキペディア日本語版・ジャパンサーチ・国立国会図書館サーチ（どれも無料・登録なしで使える公開検索）。入力した内容は、このアプリには保存しません。</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "inquiry-navi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "探究ナビ（仮）：問いから無料の公開検索で資料を探し、次の一手の案を出す",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node dev/demo.js"
+  },
+  "engines": { "node": ">=18" }
+}
