@@ -125,3 +125,5 @@ button { font: inherit; cursor: pointer; }
 }
 .plan a, .card a, .editor a { color: var(--accent); }
 [hidden] { display: none !important; }
+.gemini .num { background: var(--src-ink); }
+.gemini textarea { margin-top: 8px; font-size: 15px; }

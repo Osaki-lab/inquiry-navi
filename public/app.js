@@ -147,6 +147,7 @@
     ns.hidden = data.cards.length > 0;
     if (!data.cards.length) {
       ns.append(el('strong', null, '使える資料が見つかりませんでした（出典0件）'), el('p', null, data.message || ''));
+      if (data.analysis?.keywords?.length) ns.append(el('p', null, '資料はなくても、下の「次の一手」は使えます。資料は図書館でも探してみよう。'));
       const ul = el('ul');
       for (const s of data.suggestions || []) ul.append(el('li', null, s));
       ns.append(ul);
@@ -253,6 +254,48 @@
     $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // Gemini への頼み文。外部には送らず、コピーして子どもが自分で貼る
+  function geminiPrompt() {
+    const i = lastInput || {};
+    const lines = [];
+    lines.push('あなたは、小学生・中学生の探究学習を手伝う先生役です。次の問いについて、次の授業でためせる調べ方を、いっしょに考えてください。');
+    lines.push('');
+    lines.push('守ってほしいこと：');
+    lines.push(`・${i.grade ? `${i.grade}の子ども` : '小学生'}にも分かる、短くやさしい日本語で書く。むずかしい言葉には、かっこでかんたんな説明をつける。`);
+    lines.push('・答え（結論）や予想は書かない。かわりに「何と何を比べる？」「ほかに何が影響しそう？」のような、考えるきっかけになる問いかけを入れる。');
+    lines.push('・火・薬品・電気のコンセント・刃物・高い所など、危ないことをする方法は出さない。安全な観察や資料調べにする。');
+    lines.push('・資料や数字を使うときは、本当にある資料の名前とリンクをつける。確かめられないことは「分からない」と書く。');
+    lines.push('・「資料に書いてあること」と「あなたの考え」を分けて書く。');
+    lines.push('');
+    lines.push(`【問い】${i.question || ''}`);
+    if (i.narrow) lines.push(`【しぼりこみ】${i.narrow}`);
+    if (i.grade) lines.push(`【学年】${i.grade}`);
+    lines.push(`【使える道具・資料】${i.tools || '（まだ決めていない）'}`);
+    lines.push(`【使える時間】${i.time || '（まだ決めていない）'}`);
+    if (i.tried) lines.push(`【ためしたこと・困っていること】${i.tried}`);
+    const cards = lastData?.cards || [];
+    if (cards.length) {
+      lines.push('【アプリが見つけた資料】（使えそうなら使ってください）');
+      cards.forEach((c, n) => lines.push(`${n + 1}. ${c.title}（${c.publisher}）${c.url}`));
+    }
+    lines.push('');
+    lines.push('お願いしたいこと：');
+    lines.push('1. この問いを、授業で調べられる大きさにしぼるためのヒント（質問を1つか2つ）');
+    lines.push('2. 次の授業でできる方法を2〜3つ。それぞれに「何を確かめるか」「必要なもの」「やること（順番）」「記録・比べること」「そろえる条件」を書く');
+    lines.push('3. その方法で気をつけること（安全・記録のしかた）');
+    return lines.join('\n');
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {
+      const t = $('geminiText');
+      t.value = text;
+      t.closest('details').open = true;
+      t.select();
+      try { return document.execCommand('copy'); } catch { return false; }
+    }
+  }
+
   function render(data) {
     lastData = data;
     $('results').hidden = false;
@@ -260,8 +303,11 @@
     renderNarrow(data.narrowing);
     renderCards(data);
     renderPlans(data);
+    $('geminiText').value = geminiPrompt();
+    $('geminiDone').textContent = '';
     // 資料が0件のときは、案は出さずに検索語を変える提案だけにする
-    $('s4').closest('section').hidden = data.cards.length === 0;
+    // 問いから言葉が読み取れないときは、案を出さずに書き直しをすすめる
+    $('s4').closest('section').hidden = !(data.analysis?.keywords?.length);
     const s = data.searched;
     $('searched').textContent = s && s.requests ? `検索した言葉：${s.queries.join('／')}　問い合わせ回数：${s.requests}回${s.retried ? '（言葉を変えて1回探し直しました）' : ''}` : '';
     $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -286,6 +332,18 @@
     search(input);
   });
   $('copy').addEventListener('click', copyText);
+  $('gemini').addEventListener('click', async () => {
+    const text = $('geminiText').value || geminiPrompt();
+    // コピーを始めてから、すぐに新しいタブを開く（待ってから開くと、ブラウザに止められることがあるため）
+    const copying = copy(text);
+    window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    const ok = await copying;
+    $('geminiDone').textContent = ok ? 'コピーしました。Gemini の入力欄にはりつけて送ってね。' : 'コピーできませんでした。「頼み文を見る」から選んでコピーしてね。';
+  });
+  $('geminiCopy').addEventListener('click', async () => {
+    const ok = await copy($('geminiText').value);
+    $('geminiDone').textContent = ok ? 'コピーしました。' : 'コピーできませんでした。';
+  });
   document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
     $('question').value = b.dataset.q;
     $('tools').value = b.dataset.tools || '';

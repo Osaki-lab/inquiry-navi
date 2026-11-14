@@ -81,6 +81,21 @@
         </div>
         <div id="glossary" class="glossary" hidden></div>
       </section>
+      <section class="panel gemini" aria-labelledby="s5">
+        <h2 id="s5"><span class="num">＋</span>もっと相談したいとき</h2>
+        <p>問いと、見つけた資料をまとめた「頼み文」をコピーして、学校で使っている Gemini に相談できます。</p>
+        <p class="privacy">Gemini を使ってよいかは、学校のルールを先生に確かめてね。名前や学校名は入れないでね。</p>
+        <div class="row">
+          <button id="gemini" class="primary" type="button">頼み文をコピーして Gemini を開く</button>
+          <span id="geminiDone" class="copied" role="status"></span>
+        </div>
+        <details class="more">
+          <summary>頼み文を見る・書きかえる</summary>
+          <textarea id="geminiText" rows="14" aria-label="Gemini への頼み文（書きかえられます）"></textarea>
+          <div class="row"><button id="geminiCopy" class="secondary" type="button">この文をコピーする</button></div>
+        </details>
+        <p class="legend">Gemini の答えは AI が書いたものです。リンクを開いて、資料に本当に書いてあるか確かめよう。</p>
+      </section>
       <p id="searched" class="searched"></p>
     </section>
   </main>
