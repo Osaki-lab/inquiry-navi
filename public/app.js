@@ -27,7 +27,9 @@
   let lastData = null;
 
   function hasPersonalInfo(t) {
-    return /[\w.+-]+@[\w-]+\.[\w.]+/.test(t) || /0\d{1,4}[-ー－‐]?\d{1,4}[-ー－‐]?\d{3,4}/.test(t.replace(/\s/g, ''));
+    // 前後が数字でない、電話番号の形だけを調べる（lib/analyze.js と同じ条件）
+    const phone = /(?:^|\D)(?:0[5789]0(?:\s*[-ー－‐]?\s*\d{4}){2}|0[1-9]\d{8}|0\d{1,4}(?:\s*[-ー－‐]\s*|\s+)\d{1,4}(?:\s*[-ー－‐]\s*|\s+)\d{3,4}|0[1-9]\d{0,7}[-ー－‐]\d{4,8})(?!\d)/;
+    return /[\w.+-]+@[\w-]+\.[\w.]+/.test(t) || phone.test(t);
   }
 
   function readForm() {
